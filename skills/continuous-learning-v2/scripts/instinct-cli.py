@@ -38,7 +38,32 @@ except ImportError:
 # Configuration
 # ─────────────────────────────────────────────
 
-HOMUNCULUS_DIR = Path.home() / ".claude" / "homunculus"
+def _resolve_homunculus_dir() -> Path:
+    # Reject `~`-prefixed and relative values BEFORE expanding, so Python
+    # matches the Bash (homunculus-dir.sh) and Node (observer-sessions.js)
+    # resolvers, which both require a literal leading `/`. Without this
+    # check, `CLV2_HOMUNCULUS_DIR=~/foo` would be accepted in Python only
+    # and silently split data across runtimes.
+    override = os.environ.get("CLV2_HOMUNCULUS_DIR")
+    if override:
+        if Path(override).is_absolute():
+            return Path(override)
+        print(
+            f"[ecc] CLV2_HOMUNCULUS_DIR={override!r} is not absolute; ignoring",
+            file=sys.stderr,
+        )
+    xdg = os.environ.get("XDG_DATA_HOME")
+    if xdg:
+        if Path(xdg).is_absolute():
+            return Path(xdg) / "ecc-homunculus"
+        print(
+            f"[ecc] XDG_DATA_HOME={xdg!r} is not absolute; ignoring",
+            file=sys.stderr,
+        )
+    return Path.home() / ".local" / "share" / "ecc-homunculus"
+
+
+HOMUNCULUS_DIR = _resolve_homunculus_dir()
 PROJECTS_DIR = HOMUNCULUS_DIR / "projects"
 REGISTRY_FILE = HOMUNCULUS_DIR / "projects.json"
 

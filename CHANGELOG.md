@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `continuous-learning-v2`: observer can now persist instincts. Previously, all writes from the Haiku observer subprocess to `~/.claude/homunculus/**` were silently blocked by Claude Code's `--print`-mode sensitive-path guard, so analysis ran but no instincts were written. Data now lives at `${XDG_DATA_HOME:-$HOME/.local/share}/ecc-homunculus/` (override with `CLV2_HOMUNCULUS_DIR`). New installs work out of the box. Existing users with data at `~/.claude/homunculus` run `bash skills/continuous-learning-v2/scripts/migrate-homunculus.sh` once.
+
 ## 1.10.0 - 2026-04-05
 
 ### Highlights
